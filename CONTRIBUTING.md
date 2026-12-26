@@ -127,6 +127,15 @@ Do not open a public issue for a security problem. Follow
 
 ## Code Standards
 
+### GitHub Actions
+
+Pin each external action to its full 40-character commit SHA and put the
+matching release tag or ref in a trailing comment. Verify the commit in the
+action's upstream repository. Dependabot checks GitHub Actions weekly.
+
+Set `permissions` explicitly on each workflow and job. Use `contents: read`
+for checkout and grant extra access only to the job that needs it.
+
 ### Money
 
 All amounts flow through `internal/money`, the fixed-point type built to avoid
