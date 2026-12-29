@@ -1,4 +1,4 @@
-// Package moneyfloat guards the fixed-point boundary in payment code.
+// Package moneyfloat checks payment code for floating-point amounts.
 package moneyfloat
 
 import (
@@ -11,7 +11,7 @@ import (
 	"golang.org/x/tools/go/ssa"
 )
 
-// Analyzer checks the packages selected by make lint-money.
+// Analyzer reports floating-point uses in payment code.
 var Analyzer = &analysis.Analyzer{
 	Name:     "moneyfloat",
 	Doc:      "report floating-point types, ParseFloat and JSON numbers decoded into interface values",
@@ -52,7 +52,6 @@ func run(pass *analysis.Pass) (any, error) {
 			}
 		}
 	}
-	// An inferred variable such as price := 0.1 has no type name to visit.
 	for id, obj := range pass.TypesInfo.Defs {
 		if v, ok := obj.(*types.Var); ok && isFloat(v.Type()) {
 			report(id.Pos(), "floating-point value in payment code; use internal/money")
@@ -69,7 +68,6 @@ func isFloat(t types.Type) bool {
 	return ok && b.Info()&types.IsFloat != 0
 }
 
-// Only a UseNumber call on the same decoder, on every path to Decode, counts.
 func checkDecoders(fn *ssa.Function, report func(token.Pos, string)) {
 	uses := map[ssa.Value][]*ssa.BasicBlock{}
 	for _, block := range fn.DomPreorder() {
@@ -105,8 +103,6 @@ func checkDecoders(fn *ssa.Function, report func(token.Pos, string)) {
 	}
 }
 
-// A concrete destination such as a struct of strings cannot turn a JSON
-// number into a float64. Look for interfaces even inside slices and maps.
 func dynamic(t types.Type, seen map[types.Type]bool) bool {
 	if seen[t] {
 		return false
